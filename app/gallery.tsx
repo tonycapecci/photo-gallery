@@ -20,7 +20,7 @@ type ViewMode = "grid" | "cinematic";
 
 const swipeThreshold = 50;
 const minScale = 1;
-const maxScale = 4;
+const maxScale = 10;
 const subscribeToMount = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
@@ -288,7 +288,9 @@ export default function Gallery({ images }: GalleryProps) {
 
       <div
         className={
-          viewMode === "grid" ? "grid grid-cols-2 gap-2.5" : "flex flex-col gap-2"
+          viewMode === "grid"
+            ? "grid grid-cols-2 gap-2.5"
+            : "flex flex-col gap-2.5 sm:gap-3"
         }
       >
         {images.map((image, i) => (
@@ -299,7 +301,7 @@ export default function Gallery({ images }: GalleryProps) {
             className={`block overflow-hidden bg-transparent p-0 ${
               viewMode === "grid"
                 ? "rounded-lg"
-                : `w-full rounded-md ${getCinematicHeight(i)}`
+                : `w-full rounded-[6px] ${getCinematicHeight(i)}`
             }`}
           >
             <img
@@ -317,7 +319,7 @@ export default function Gallery({ images }: GalleryProps) {
 
       {isMounted && index !== null && (
         <div
-          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black transition-opacity duration-200 ease-out ${
+          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black transition-opacity duration-200 ease-out will-change-[opacity] ${
             isViewerOpen ? "opacity-100" : "opacity-0"
           }`}
           onClick={handleViewerClick}
@@ -326,8 +328,8 @@ export default function Gallery({ images }: GalleryProps) {
           onTouchEndCapture={handleTouchEnd}
         >
           <div
-            className={`flex h-screen w-screen items-center justify-center bg-black transition-transform duration-200 ease-out ${
-              isViewerOpen ? "scale-100" : "scale-95"
+            className={`flex h-screen w-screen scale-100 items-center justify-center bg-black sm:transition-transform sm:duration-200 sm:ease-out sm:will-change-transform ${
+              isViewerOpen ? "sm:scale-100" : "sm:scale-[0.98]"
             }`}
             onClick={(event) => event.stopPropagation()}
           >
@@ -395,7 +397,9 @@ export default function Gallery({ images }: GalleryProps) {
               e.stopPropagation();
               closeImage();
             }}
-            className="fixed right-4 top-4 z-[80] flex h-14 w-14 items-center justify-center rounded-full bg-black/85 text-4xl font-medium leading-none text-white shadow-2xl ring-1 ring-white/30 backdrop-blur-sm transition-colors hover:bg-black md:right-6 md:top-6"
+            className={`fixed right-4 top-4 z-[80] flex h-14 w-14 items-center justify-center rounded-full bg-black/75 text-4xl font-medium leading-none text-white shadow-2xl ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 md:right-6 md:top-6 ${
+              isViewerOpen ? "opacity-80" : "opacity-0"
+            }`}
             style={{
               position: "fixed",
               top: "max(1rem, env(safe-area-inset-top))",
@@ -404,9 +408,9 @@ export default function Gallery({ images }: GalleryProps) {
               width: 56,
               height: 56,
               borderRadius: 9999,
-              background: "rgb(0 0 0 / 0.85)",
+              background: "rgb(0 0 0 / 0.75)",
               color: "white",
-              border: "1px solid rgb(255 255 255 / 0.3)",
+              border: "1px solid rgb(255 255 255 / 0.25)",
               boxShadow: "0 16px 40px rgb(0 0 0 / 0.35)",
               fontSize: "2.25rem",
               lineHeight: 1,
@@ -422,21 +426,22 @@ export default function Gallery({ images }: GalleryProps) {
               e.stopPropagation();
               showPrevious();
             }}
-            className="fixed left-5 top-1/2 z-[70] hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-5xl leading-none text-white shadow-xl ring-1 ring-white/20 transition-colors hover:bg-black/85 md:flex"
+            className="fullscreen-viewer-arrow fixed left-4 top-1/2 z-[75] h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-4xl leading-none text-white shadow-xl ring-1 ring-white/20 hover:bg-black/75 focus-visible:bg-black/75"
             style={{
               position: "fixed",
-              left: "1.25rem",
+              display: "flex",
+              left: "1rem",
               top: "50%",
               transform: "translateY(-50%)",
-              zIndex: 70,
-              width: 56,
-              height: 56,
+              zIndex: 75,
+              width: 48,
+              height: 48,
               borderRadius: 9999,
-              background: "rgb(0 0 0 / 0.65)",
+              background: "rgb(0 0 0 / 0.6)",
               color: "white",
               border: "1px solid rgb(255 255 255 / 0.2)",
               boxShadow: "0 12px 32px rgb(0 0 0 / 0.3)",
-              fontSize: "3rem",
+              fontSize: "2.25rem",
               lineHeight: 1,
             }}
           >
@@ -450,26 +455,37 @@ export default function Gallery({ images }: GalleryProps) {
               e.stopPropagation();
               showNext();
             }}
-            className="fixed right-5 top-1/2 z-[70] hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-5xl leading-none text-white shadow-xl ring-1 ring-white/20 transition-colors hover:bg-black/85 md:flex"
+            className="fullscreen-viewer-arrow fixed right-4 top-1/2 z-[75] h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-4xl leading-none text-white shadow-xl ring-1 ring-white/20 hover:bg-black/75 focus-visible:bg-black/75"
             style={{
               position: "fixed",
-              right: "1.25rem",
+              display: "flex",
+              right: "1rem",
               top: "50%",
               transform: "translateY(-50%)",
-              zIndex: 70,
-              width: 56,
-              height: 56,
+              zIndex: 75,
+              width: 48,
+              height: 48,
               borderRadius: 9999,
-              background: "rgb(0 0 0 / 0.65)",
+              background: "rgb(0 0 0 / 0.6)",
               color: "white",
               border: "1px solid rgb(255 255 255 / 0.2)",
               boxShadow: "0 12px 32px rgb(0 0 0 / 0.3)",
-              fontSize: "3rem",
+              fontSize: "2.25rem",
               lineHeight: 1,
             }}
           >
             ›
           </button>
+
+          <style>
+            {`
+              @media (max-width: 639px) {
+                .fullscreen-viewer-arrow {
+                  display: none !important;
+                }
+              }
+            `}
+          </style>
         </div>
       )}
     </>
@@ -477,7 +493,12 @@ export default function Gallery({ images }: GalleryProps) {
 }
 
 function getCinematicHeight(index: number) {
-  const heights = ["h-[72vh]", "h-[48vh]", "h-[62vh]", "h-[55vh]"];
+  const heights = [
+    "h-[58vh] sm:h-[72vh]",
+    "h-[42vh] sm:h-[52vh]",
+    "h-[52vh] sm:h-[64vh]",
+    "h-[46vh] sm:h-[56vh]",
+  ];
 
   return heights[index % heights.length];
 }
