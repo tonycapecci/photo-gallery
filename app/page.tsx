@@ -7,7 +7,7 @@ export default async function Home() {
   const images = await getImages();
 
   return (
-    <main className="p-4">
+    <main>
       <Gallery images={images} />
     </main>
   );

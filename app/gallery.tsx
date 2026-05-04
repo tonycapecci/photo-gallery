@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import {
   TransformComponent,
   TransformWrapper,
@@ -220,12 +226,18 @@ export default function Gallery({ images }: GalleryProps) {
   }, []);
 
   if (images.length === 0) {
-    return <p className="text-sm text-foreground/70">No images found.</p>;
+    return <p className="p-4 text-sm text-foreground/70">No images found.</p>;
   }
 
   return (
     <>
-      <div className="mb-4 flex justify-center sm:justify-end">
+      <div
+        className="fixed left-0 right-0 top-0 z-40 flex justify-center px-4 py-2 sm:justify-end"
+        style={{
+          background: "rgb(0 0 0 / 0.18)",
+          backdropFilter: "blur(10px)",
+        }}
+      >
         <div
           className="view-mode-toggle"
           style={{
@@ -286,35 +298,75 @@ export default function Gallery({ images }: GalleryProps) {
         </div>
       </div>
 
-      <div
-        className={
-          viewMode === "grid"
-            ? "grid grid-cols-2 gap-2.5"
-            : "flex flex-col gap-2.5 sm:gap-3"
-        }
-      >
-        {images.map((image, i) => (
-          <button
-            key={image.src}
-            type="button"
-            onClick={() => openImage(i)}
-            className={`block overflow-hidden bg-transparent p-0 ${
-              viewMode === "grid"
-                ? "rounded-lg"
-                : `w-full rounded-[6px] ${getCinematicHeight(i)}`
-            }`}
-          >
-            <img
-              src={image.src}
-              alt={image.alt}
-              className={
+      <div className="px-4 pb-4 pt-16">
+        <div
+          className={
+            viewMode === "grid"
+              ? "grid grid-cols-2 gap-[2px] bg-black"
+              : "grid grid-cols-2 gap-[5px] bg-black"
+          }
+          style={
+            viewMode === "cinematic"
+              ? {
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: 5,
+                  background: "black",
+                }
+              : {
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: 2,
+                  background: "black",
+                }
+          }
+        >
+          {images.map((image, i) => (
+            <button
+              key={image.src}
+              type="button"
+              onClick={() => openImage(i)}
+              className={`block overflow-hidden bg-black p-[2px] ${
                 viewMode === "grid"
-                  ? "block h-auto w-full"
-                  : "block h-full w-full object-cover"
+                  ? "rounded-lg"
+                  : "rounded-[4px] leading-none"
+              }`}
+              style={
+                viewMode === "cinematic"
+                  ? getCinematicLayoutStyle(i)
+                  : {
+                      background: "black",
+                      padding: 2,
+                      boxSizing: "border-box",
+                    }
               }
-            />
-          </button>
-        ))}
+            >
+              <img
+                src={image.src}
+                alt={image.alt}
+                className={
+                  viewMode === "grid"
+                    ? "block h-auto w-full"
+                    : "block h-full w-full object-cover"
+                }
+                style={{
+                  width: "100%",
+                  display: "block",
+                  ...(viewMode === "cinematic"
+                    ? {
+                        height: "100%",
+                        objectFit: "cover",
+                        borderRadius: 2,
+                      }
+                    : {
+                        height: "auto",
+                        borderRadius: 6,
+                      }),
+                }}
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
       {isMounted && index !== null && (
@@ -492,13 +544,54 @@ export default function Gallery({ images }: GalleryProps) {
   );
 }
 
-function getCinematicHeight(index: number) {
+function getCinematicLayoutStyle(index: number): CSSProperties {
+  if (isCinematicPair(index)) {
+    return {
+      gridColumn: "span 1",
+      height: "34vh",
+      margin: 0,
+      padding: 0,
+      lineHeight: 0,
+      background: "black",
+      boxSizing: "border-box",
+    };
+  }
+
+  if (isCinematicHero(index)) {
+    return {
+      gridColumn: "1 / -1",
+      height: "58vh",
+      margin: 0,
+      padding: 0,
+      lineHeight: 0,
+      background: "black",
+      boxSizing: "border-box",
+    };
+  }
+
   const heights = [
-    "h-[58vh] sm:h-[72vh]",
-    "h-[42vh] sm:h-[52vh]",
-    "h-[52vh] sm:h-[64vh]",
-    "h-[46vh] sm:h-[56vh]",
+    "42vh",
+    "48vh",
+    "38vh",
   ];
 
-  return heights[index % heights.length];
+  return {
+    gridColumn: "1 / -1",
+    height: heights[index % heights.length],
+    margin: 0,
+    padding: 0,
+    lineHeight: 0,
+    background: "black",
+    boxSizing: "border-box",
+  };
+}
+
+function isCinematicHero(index: number) {
+  return index % 6 === 0;
+}
+
+function isCinematicPair(index: number) {
+  const position = index % 6;
+
+  return position === 2 || position === 3;
 }
